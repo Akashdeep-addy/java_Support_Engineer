@@ -1,0 +1,82 @@
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Task5{
+
+    private static final Logger logger = LogManager.getLogger(Task5.class);
+
+    public ValidationResult validate(Document doc){
+
+        try 
+        {
+            // FIX: Use IllegalArgumentException for expected validation failures
+            // instead of generic RuntimeException
+            if (doc == null) 
+			{
+                throw new IllegalArgumentException("Document is null");
+            }
+            String content = doc.extractContent();
+
+            // FIX: Null-safe and empty-safe validation
+            if (content == null || content.trim().isEmpty()) 
+			{
+                throw new IllegalArgumentException("Empty content");
+            }
+
+            return runValidationRules(content);
+
+        } 
+        catch (IllegalArgumentException e) 
+		{
+            // FIX: Replace printStackTrace() with proper SLF4J warn logging
+            // Expected validation failures should not flood logs with stack traces
+          
+			logger.warn("Validation failed: {}", e.getMessage());
+
+            // FIX: Never return null; return explicit failed ValidationResult
+            
+			return ValidationResult.invalid(e.getMessage());
+
+        } 
+        catch (Exception e) 
+		{
+            // FIX: Unexpected runtime/system errors logged with stack trace
+            logger.error("Unexpected error during document validation", e);
+
+            return ValidationResult.invalid("Unexpected validation error");
+        }
+    }
+
+    public void validateBatch(List<Document> docs) {
+
+        for (Document doc : docs) 
+		{
+            try 
+			{
+                ValidationResult r = validate(doc);
+
+                // FIX: Prevent NullPointerException and process only valid results
+                if (r != null && r.isValid()) {
+                    saveResult(r);
+				}
+            } 
+			catch (Exception e) 
+			{
+                // FIX: Do not silently swallow exceptions
+                logger.error("Failed processing document in batch", e);
+            }
+        }
+    }
+
+    private ValidationResult runValidationRules(String content) 
+	{
+        return null;
+    }
+
+    private void saveResult(ValidationResult result) 
+	{
+    
+	}
+}
